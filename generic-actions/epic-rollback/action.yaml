@@ -179,7 +179,7 @@ runs:
         # `automation:paused` on the Epic issue holds all automation for that Epic, the rollback
         # included. A failed label read does not block, since the role check already gates the run.
         paused_labels=$(gh api "repos/${ORG}/${PLANNING_REPO}/issues/${EPIC}" --jq '.labels[].name' 2>/dev/null || echo "")
-        if printf '%s\n' "$paused_labels" | grep -qx 'automation:paused'; then
+        if grep -qx 'automation:paused' <<<"$paused_labels"; then
           echo "::error::epic:#${EPIC} is automation:paused. Remove the \`automation:paused\` label from the Epic issue before rolling it back."
           exit 1
         fi
@@ -614,7 +614,7 @@ runs:
         prod_count=$(printf '%s' "$produced" | jq 'length')
         while read -r repo pr_num <&3; do
           labels_now=$(GH_TOKEN="$WRITE_TOKEN" gh pr view "$pr_num" --repo "$repo" --json labels -q '.labels[].name' 2>/dev/null || echo "")
-          if ! printf '%s\n' "$labels_now" | grep -qx "epic:${M}"; then
+          if ! grep -qx "epic:${M}" <<<"$labels_now"; then
             abort_generation "epic:${M} did NOT stick on ${repo}#${pr_num} (label re-read failed). The no-partial-rollback guarantee is broken; aborting. Apply epic:${M} to every produced revert by hand, or close them + close #${M}."
           fi
         done 3< <(printf '%s' "$produced" | jq -r '.[] | "\(.repo) \(.number)"')

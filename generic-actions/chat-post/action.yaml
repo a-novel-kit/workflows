@@ -88,7 +88,7 @@ runs:
 
         # Chat ids are digits only. Any other value is a caller bug and fails the step.
         for list in MENTION_ROLES MENTION_USERS; do
-          if printf '%s' "${!list}" | tr ', ' '\n' | grep -qv '^[0-9]*$'; then
+          if grep -qv '^[0-9]*$' <<<"$(tr ', ' '\n' <<<"${!list}")"; then
             echo "::error::${list,,} must hold chat ids (digits only)"
             exit 1
           fi

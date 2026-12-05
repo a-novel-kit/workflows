@@ -159,7 +159,7 @@ runs:
         # ---- Per-Epic pause. A failed label read does not block, since the role check already
         # gates the run.
         labels=$(gh api "repos/${ORG}/${PLANNING_REPO}/issues/${EPIC}" --jq '.labels[].name' 2>/dev/null || echo "")
-        if printf '%s\n' "$labels" | grep -qx 'automation:paused'; then
+        if grep -qx 'automation:paused' <<<"$labels"; then
           echo "::error::epic:#${EPIC} is automation:paused. Remove the \`automation:paused\` label from the Epic issue before releasing it."
           exit 1
         fi

@@ -94,14 +94,14 @@ jobs:
           # Prints true when the line's current head carries no release tag of its own line.
           line_pending() {
             local branch="$1" line head
-            if ! printf '%s' "$branch" | grep -qE '^release/v[0-9]+\.[0-9]+$'; then
+            if ! grep -qE '^release/v[0-9]+\.[0-9]+$' <<<"$branch"; then
               echo "::error::release lines are named release/vMAJOR.MINOR, got \"$branch\"." >&2
               return 1
             fi
             line=${branch#release/v}
             git fetch --quiet --tags origin "$branch"
             head=$(git rev-parse "origin/$branch")
-            if git tag --points-at "$head" | grep -qE "^v${line//./\\.}\.[0-9]+$"; then
+            if grep -qE "^v${line//./\\.}\.[0-9]+$" <<<"$(git tag --points-at "$head")"; then
               echo false
             else
               echo true
