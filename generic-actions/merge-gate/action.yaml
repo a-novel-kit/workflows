@@ -186,7 +186,7 @@ runs:
         epic_paused() { # $1 = epic number
           local out
           out=$(gh api "repos/${OWNER}/${PLANNING_REPO}/issues/$1" --jq '.labels[].name' 2>/dev/null) || return 2
-          printf '%s\n' "$out" | grep -qx 'automation:paused'
+          grep -qx 'automation:paused' <<<"$out"
         }
 
         # Read a pull request's labels and its `Closes` parent in one query, retrying transient
@@ -483,7 +483,7 @@ runs:
         rolled_back=false
         if [ "$all_landed" != true ] && printf '%s' "$MEMBERS" | jq -e \
              '(length > 0) and all(.[]; .state == "MERGED" or .state == "CLOSED")' >/dev/null 2>&1 \
-          && rolled_back_label | grep -qx true; then
+          && grep -qx true <<<"$(rolled_back_label)"; then
           rolled_back=true
         fi
 

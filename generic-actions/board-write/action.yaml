@@ -149,7 +149,7 @@ runs:
             cur_frag='... on ProjectV2ItemFieldSingleSelectValue{ current: name }'
             ;;
           DATE)
-            if ! echo "$VALUE" | grep -qE '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'; then
+            if ! grep -qE '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' <<<"$VALUE"; then
               echo "::error::date field \"$FIELD\" needs a YYYY-MM-DD value, got \"$VALUE\""
               exit 1
             fi

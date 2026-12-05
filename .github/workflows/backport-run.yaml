@@ -111,7 +111,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if ! printf '%s' "$LINE" | grep -qE '^[0-9]+\.[0-9]+$'; then
+          if ! grep -qE '^[0-9]+\.[0-9]+$' <<<"$LINE"; then
             echo "::error::line must be MAJOR.MINOR (e.g. 1.4), got \"$LINE\"." >&2
             exit 1
           fi
@@ -225,7 +225,7 @@ jobs:
           # injected value. Escaping its dots keeps line 1.4 from matching a tag v1x4.0.
           release_baseline() {
             local line="$1" line_re
-            if ! printf '%s' "$line" | grep -qE '^[0-9]+\.[0-9]+$'; then
+            if ! grep -qE '^[0-9]+\.[0-9]+$' <<<"$line"; then
               echo "::error::line must be MAJOR.MINOR (e.g. 1.4), got \"$line\"." >&2
               return 1
             fi
@@ -306,7 +306,7 @@ jobs:
             # default branch.
             subject=$(git log -1 --format=%s "$sha")
             # `git cherry` prints `-` for a commit whose patch is already on the line.
-            if git cherry "origin/$base" "$sha" "${sha}^" | grep -q '^-'; then
+            if grep -q '^-' <<<"$(git cherry "origin/$base" "$sha" "${sha}^")"; then
               echo "${sha:0:12} is already on \`$base\`; nothing to backport." >> "$GITHUB_STEP_SUMMARY"
               return 0
             fi
