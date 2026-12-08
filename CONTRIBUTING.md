@@ -101,6 +101,9 @@ runs:
   interpolated into the script body would run as code.
 - **Start each script with `set -euo pipefail`.** Report a failure with `::error::`, so it shows as an
   annotation, and write the results an operator reads to `$GITHUB_STEP_SUMMARY`.
+- **Stop an action through an output.** A composite action has no early return: an `exit 0` ends
+  only its own step. A guard sets an output, and every later step carries an `if:` on it, as
+  `derive-status` threads `halted` into both of its `board-write` steps.
 - **Mint the narrowest App token the step needs.** `actions/create-github-app-token` takes
   `permission-*` inputs, such as `permission-organization-projects: write`, which bounds a leaked token
   to one operation. When the reads span the organization but a write lands in one repository, mint

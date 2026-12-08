@@ -61,6 +61,10 @@ sha256: "c7187db94eeeeca956519a6af171adc31453941a1e777961f6e680f697c8c507"
 A Go module waits three days after its release. A security fix skips the wait, through GitHub's
 vulnerability alerts and OSV.
 
+An npm package waits three days as well. That wait stays at or above pnpm's own `minimumReleaseAge`,
+so Renovate opens no update that pnpm still holds back. The workspaces leave pnpm's value at its
+built-in default of one day, and exempt the first-party scopes through `minimumReleaseAgeExclude`.
+
 Docker images do not wait. A release Renovate cannot date never clears a wait, and Docker Hub lists
 at most 1,000 tags to an anonymous client, so Renovate has no date for node or golang.
 
