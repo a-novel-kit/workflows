@@ -37,10 +37,11 @@ last tag. The run executes `publish-actions/release-core` in the protected `rele
 Never run it to test a change: its `dry_run` input shows what a cut would do.
 
 An action that calls a sibling references it by tag, as `a-novel-kit/workflows/<group>/<name>@<tag>`,
-so a release always runs its own siblings. A relative `./` path would bind a released action to
-whatever sits on `master`. The release rewrites those pins to its new tag, together with the versions
-in the README, the presets guide and this repository's own `renovate.json`. A Renovate pull request
-bumping `a-novel-kit/workflows` inside this repository means a self-reference escaped that stamp.
+so a release always runs its own siblings. A relative `./` path would resolve against the caller's
+checkout, which holds no such action. The release rewrites those pins to its new tag, together with
+the versions in the README, the presets guide and this repository's own `renovate.json`. A Renovate
+pull request bumping `a-novel-kit/workflows` inside this repository means a self-reference escaped
+that stamp.
 
 A script that several actions share loads through `$GITHUB_ACTION_PATH`, as the security actions load
 `security-actions/run-scan.mjs`. The runner downloads the whole repository at the action's tag, so a
@@ -123,14 +124,14 @@ strings and the Bash comments inside them. An action has no `vars`, `secrets`, `
 `Unrecognized named-value`. The contexts it reads are `inputs`, `github`, `steps`, `runner`, `env`
 and `job.container`, with `toJSON()`, `always()`, `success()` and `failure()`.
 
-To document a caller's syntax, write the context as plain text. `merge-gate` and `board-write`
-describe their halt input as "threaded from the caller as `kill_switch: vars.AGENT_KILL_SWITCH`",
-without `${{ }}`.
+To document a caller's syntax, write the context as plain text. The `kill_switch` descriptions of
+`merge-gate` and `board-write` name the `vars` context that way, without `${{ }}`.
 
 The pull request that introduces such an expression stays green: this repository's governance callers
-stay on the previous release, and its `main.yaml` loads only `./node-actions/lint-node`. The break
-surfaces when a consumer pins the new tag, which once took `merge-gate` offline in both
-organizations until the next patch. `pnpm lint` therefore parses every composite manifest for these
+stay on the previous release, and its `main.yaml` loads from the branch only the actions its own jobs
+run (`setup-node`, `lint-shell`, `lint-workflows` and `scan-secrets`). The break surfaces when a
+consumer pins the new tag, which once took `merge-gate` offline in both organizations until the next
+patch. `pnpm lint` therefore parses every composite manifest for these
 contexts (`.github/scripts/lint-action-manifests.mjs`), and the required `lint-js` job runs it.
 
 ### Checkouts
@@ -200,12 +201,14 @@ repository that carries it, and an engine change ships once, in a release.
 - **The `governance` environment holds the keys**, and a job names it with `deployment: false`. It
   admits only the refs the rulesets guard, so a feature branch that brings back an old workflow reads
   no key.
-- **A dispatch that must stay with admins or maintainers runs `generic-actions/require-role` first.**
-  It checks `github.triggering_actor`, because `github.actor` still names the original dispatcher on a
-  rerun, and the role name, because the legacy permission field reports Maintain as `write`. A
-  `workflow_run` inherits the upstream run's triggering actor. A dispatch with the workflow token runs
-  as `github-actions[bot]`, which the check refuses: never exempt it, since any writer's branch
-  workflow can dispatch as it.
+- **A dispatch that must stay with admins or maintainers runs `generic-actions/require-role` in
+  every job that writes**, as `backport-run.yaml` does in `create-line` and `backport`. "Re-run this
+  job" skips the jobs the chosen one needs, so a gate in an earlier job never sees the re-runner.
+  `require-role` checks `github.triggering_actor`, because `github.actor` still names the original
+  dispatcher on a rerun, and the role name, because the legacy permission field reports Maintain as
+  `write`. A `workflow_run` inherits the upstream run's triggering actor. A dispatch with the workflow
+  token runs as `github-actions[bot]`, which the check refuses: never exempt it, since any writer's
+  branch workflow can dispatch as it.
 - **A label approval binds one head.** A gate reads labels live through the API, and ignores them on
   a `synchronize` payload, since a rerun replays its original event. The label's removal after a push
   runs in a job holding `pull-requests: write`, and the label change runs the gate again.

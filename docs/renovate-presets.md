@@ -205,8 +205,11 @@ branch, so a modfile sharing a branch can impose its options on another and sile
 - **A group spanning managers carries the union of options on its group rule**, such as a service's
   module, images and npm client. `postUpdateOptions` concatenates across rules, while `goGetDirs`,
   `postUpgradeTasks` and `groupName` take the last matching rule.
-- **Exact group rules sit after the npm `javascript dependencies` catch-all**, or it takes their npm
-  members.
+- **A group that must keep its npm members sits after the npm `javascript dependencies` catch-all**,
+  as the service groups and `a-novel-kit uikit` do. The catch-all takes the npm minors and patches of
+  every group above it. `nodelib` ships only npm packages and its rule sits above the catch-all, so
+  its minors and patches join the `javascript dependencies` pull request, and only a major opens the
+  `nodelib` group.
 - **A group never waits for a member that is not yet published.** When one version must exist in two
   registries, as the `go` directive must exist as a golang alpine image, have one dependency read the
   other's releases with `overrideDatasource`, `overridePackageName` and `extractVersion`. A release
