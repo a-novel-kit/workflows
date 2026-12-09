@@ -12,16 +12,6 @@ Shared GitHub Actions building blocks for every A-Novel repository.
 
 ![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/a-novel-kit/workflows/main.yaml)
 
-## What this is
-
-Every repository of the `a-novel` and `a-novel-kit` organizations builds its CI from this one.
-Composite actions package the steps of a job, reusable workflows package whole jobs, and
-[Renovate presets](./docs/renovate-presets.md) carry the shared dependency policy. A repository
-references them by path, pinned to a release tag, instead of copying CI logic.
-
-The governance workflows each repository carries, such as `gates.yaml` and
-`auto-approve-dependabot.yaml`, are thin callers of the reusable workflows and actions here.
-
 ## Using an action
 
 Reference an action from a job step as `a-novel-kit/workflows/<group>/<action>@<tag>`, and a reusable
@@ -40,7 +30,8 @@ jobs:
 Pin every reference to a release tag. The repository ships as one unit, so every reference in a
 repository sits at the same tag, and Renovate moves them together in one `a-novel-kit workflows`
 update. A release that asks callers to change something comes with a
-[migration guide](./docs/migrations/README.md).
+[migration guide](./docs/migrations/README.md). A repository's Renovate configuration extends the
+[shared presets](./docs/renovate-presets.md) the same way, pinned to the same tag.
 
 ## Action catalog
 
@@ -78,10 +69,6 @@ gh attestation verify \
   oci://ghcr.io/a-novel/service-json-keys/grpc@sha256:<64-hex-digest> \
   --repo a-novel/service-json-keys
 ```
-
-An image is releasable only once this command succeeds for its source repository. When an attestation
-is missing, fix the build path and publish a fresh SemVer release. Never backfill an attestation or
-move a tag.
 
 `docker` starts the image with the flags of `run_args`, or of `run_args_file`, a file that keeps one image's
 flags in the same syntax. Every workflow that builds the image then passes the same file, so a setting the
@@ -196,9 +183,7 @@ deployment per site at a time.
 `lint-go` runs `golangci-lint` from the module directory, a non-root one if `working_directory`
 names it. When that directory holds a `govulncheck.mod`, the action then runs the `govulncheck` it
 pins. Each vulnerability the code reaches becomes a warning, which the daily CI digest collects from
-the default branch, and the full report goes to the run summary. The scan never fails the job. Its
-database changes without a commit, and each Go security release flags the standard library until
-Renovate moves the `go` directive, so a gate would turn every repository red at once.
+the default branch, and the full report goes to the run summary. The scan never fails the job.
 
 Adopt it with a tool-only modfile shaped like `golangci-lint.mod` and named after the repository's
 module. The last command runs the same scan locally:
@@ -274,9 +259,9 @@ when a push reaches the PR and reruns the check when a label changes. The
 | `lint-workflows` | Audit GitHub Actions workflows and composite actions for security defects (zizmor). |
 | `scan-secrets`   | Scan the working tree for committed credentials (gitleaks).                         |
 
-Each ships its own config, so a calling repository carries none. All three run offline, so nothing
-outside the repository can stall them, which a required check needs. Each takes `advisory: "true"` to
-report without failing, for a repository adopting the check over an existing backlog.
+Each ships its own config, so a calling repository carries none. All three run offline. Each takes
+`advisory: "true"` to report without failing, for a repository adopting the check over an existing
+backlog.
 
 All three, `generic-actions/lint-shell` and `generic-actions/lint-dockerfile` check the repository out
 themselves, so a calling job is the action alone:
@@ -302,10 +287,7 @@ so their `version` reads `<tag>@sha256:<digest>`:
     version: "1.32.0@sha256:3014cc8f68f663935f69b3c3e0e41f5ce102b268d97db13db0f62208747f860d"
 ```
 
-A tool never trusts a checksum published beside its own release, since whoever can replace the
-release's files can replace that checksum too. `scan-secrets` builds gitleaks with the runner's Go,
-which checks the source against Go's checksum database, and `refresh-apko-locks` builds apko the same
-way. `lint-shell` and `lint-dockerfile` download a release binary and check it against a pinned SHA-256,
+`lint-shell` and `lint-dockerfile` download a release binary and check it against a pinned SHA-256,
 so a caller's `version` comes with its `sha256` on the next line, and the base Renovate preset moves
 both together:
 
@@ -326,7 +308,7 @@ alone and passes it as `extra_config`, which the action appends to the shipped b
 a base config's allowlists when another config extends it, so the action joins the files instead.
 `config` replaces the baseline whole.
 
-Call the three as separate jobs. A reusable workflow's checks are named `<caller-job>/<inner-job>`,
+Call the three as separate jobs. A reusable workflow's checks are named `<caller-job> / <inner-job>`,
 while required-check discovery reads the caller's job id, so a required check behind a reusable
 workflow never reports and the PR never merges.
 
