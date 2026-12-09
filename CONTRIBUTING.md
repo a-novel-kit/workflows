@@ -239,10 +239,11 @@ repository that carries it, and an engine change ships once, in a release.
 - **Halting is fail-safe and cooperative.** The kill switch stops the automation, and revoking the App
   is for a real compromise. Recover a partial landing forward before rolling it back: a rollback is the
   last resort, and an admin approves it.
-- **Poll from the last success.** GitHub starts scheduled workflows hours late, so a timed workflow
-  takes `workflow_dispatch` only and a Cloud Scheduler job in infra dispatches it. A poll reads the
-  window since its caller's last successful run, as `notify-stuck-run` does, so a missed tick is
-  caught up rather than lost.
+- **Poll from the last success.** GitHub starts scheduled workflows hours late. A poll reads the
+  window since its caller's last successful run, as `notify-stuck-run` does, so a late or missed tick
+  is caught up rather than lost. A workflow that must run on time trades `schedule:` for a Cloud
+  Scheduler dispatch, as the guide's
+  [Triggers](https://a-novel-kit.github.io/stack/practices/workflows#triggers) describes.
 
 ## Scripts and tests
 
