@@ -82,7 +82,7 @@ jobs:
           bash -n "$RUNNER_TEMP/validate-renovate.sh"
           chmod +x "$RUNNER_TEMP/validate-renovate.sh"
       - name: Validate Renovate presets and inheritance
-        uses: renovatebot/github-action@0f8f1d776438c9c3eac685549bef128e74fc332d # v48.0.2
+        uses: renovatebot/github-action@cd01a7e29b5091242878d716318b19d554f7ee30 # v48.0.3
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           docker-cmd-file: ${{ runner.temp }}/validate-renovate.sh
