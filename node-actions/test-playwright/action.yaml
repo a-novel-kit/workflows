@@ -134,7 +134,7 @@ runs:
     - name: Authenticate candidate Drive access
       id: drive-auth
       if: ${{ inputs.drive_ci_provider != '' }}
-      uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+      uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
       with:
         workload_identity_provider: ${{ inputs.drive_ci_provider }}
         service_account: ${{ inputs.drive_ci_account }}
@@ -254,7 +254,7 @@ runs:
     - name: Authenticate master reference staging
       id: reference-auth
       if: ${{ success() && inputs.drive_ci_provider != '' && github.event_name == 'push' && github.ref == 'refs/heads/master' }}
-      uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+      uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
       with:
         workload_identity_provider: ${{ inputs.drive_maintenance_provider }}
         service_account: ${{ inputs.drive_maintenance_account }}
