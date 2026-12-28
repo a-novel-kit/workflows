@@ -44,8 +44,8 @@ runs:
         HADOLINT_SHA256: ${{ inputs.sha256 }}
         # The pinned default, under the keys the base Renovate preset's workflow regex reads.
         # renovate: datasource=custom.hadolint depName=hadolint/hadolint
-        version: "2.17.0"
-        sha256: "f6b18723466c74b16396a3d9a7018a7822592978a7246ddb6f4e2de1357706b3"
+        version: "2.18.0"
+        sha256: "5b4c1223c8490760ac79cc6993233a265c6f939ebd76c6abe86b4780b4753c68"
       run: |
         # errexit is off because hadolint exits non-zero on findings, and the step gates on that code.
         set +e -u
